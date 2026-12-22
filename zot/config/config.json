@@ -28,7 +28,12 @@
     }
   },
   "extensions": {
-    "search": { "enable": true },
+    "search": { 
+        "enable": true,
+        "cve": {
+            "updateInterval": "24h"
+        }
+    },
     "ui": { "enable": true }
   }
 }
