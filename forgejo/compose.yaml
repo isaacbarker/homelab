@@ -3,8 +3,10 @@ services:
     image: codeberg.org/forgejo/forgejo:17
     container_name: forgejo
     environment:
-      - USER_UID=
+      - USER_UID=1000
       - USER_GID=1000
+      - FORGEJO__server__SSH_PORT=2222
+      - FORGEJO__server__SSH_DOMAIN=forge.local.isaacbarker.net
     restart: always
     networks:
       - forgejo
