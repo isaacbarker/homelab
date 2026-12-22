@@ -11,7 +11,10 @@
           "oidc": {
             "credentialsFile": "/etc/zot/oidc-credentials.json",
             "issuer": "https://auth.local.isaacbarker.net/application/o/zot/",
-            "scopes": ["openid", "profile", "email"]
+            "scopes": ["openid", "profile", "email"],
+            "claimMapping": {
+                "username": "preferred_username"
+            }
           }
         }
       }
@@ -19,7 +22,7 @@
     "accessControl": {
       "repositories": { "**": { "defaultPolicy": [] } },
       "adminPolicy": {
-        "users": ["isaac@isaacbarker.net"],
+        "users": ["isaacbarker"],
         "actions": ["read", "create", "update", "delete"]
       }
     }
