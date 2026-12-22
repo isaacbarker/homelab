@@ -6,6 +6,9 @@ services:
     volumes:
       - ./config/config.json:/etc/zot/config.json:ro
       - /opt/docker/zot/data:/var/lib/registry
+    secrets:
+      - source: zot_oidc
+        target: /etc/zot/oidc-credentials.json
     networks:
       - proxy
     healthcheck:
@@ -30,3 +33,7 @@ services:
 networks:
   proxy:
     external: true
+
+secrets:
+  zot_oidc:
+    environment: ZOT_OIDC_JSON

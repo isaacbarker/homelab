@@ -1,22 +1,31 @@
 {
-  "distSpecVersion": "1.1.1",
-  "storage": {
-    "rootDirectory": "/var/lib/registry"
-  },
+  "storage": { "rootDirectory": "/var/lib/registry" },
   "http": {
     "address": "0.0.0.0",
     "port": "5000",
-    "compat": ["docker2s2"]
-  },
-  "log": {
-    "level": "info"
+    "externalUrl": "https://registry.local.isaacbarker.net",
+    "auth": {
+      "apikey": true,
+      "openid": {
+        "providers": {
+          "oidc": {
+            "credentialsFile": "/etc/zot/oidc-credentials.json",
+            "issuer": "https://auth.local.isaacbarker.net/application/o/zot/",
+            "scopes": ["openid", "profile", "email"]
+          }
+        }
+      }
+    },
+    "accessControl": {
+      "repositories": { "**": { "defaultPolicy": [] } },
+      "adminPolicy": {
+        "users": ["you@example.com"],
+        "actions": ["read", "create", "update", "delete"]
+      }
+    }
   },
   "extensions": {
-    "search": {
-      "enable": true
-    },
-    "ui": {
-      "enable": true
-    }
+    "search": { "enable": true },
+    "ui": { "enable": true }
   }
 }
