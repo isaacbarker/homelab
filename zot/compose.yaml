@@ -6,6 +6,8 @@ services:
     volumes:
       - ./config/config.json:/etc/zot/config.json:ro
       - /opt/docker/zot/data:/var/lib/registry
+    networks:
+      - proxy
     healthcheck:
       test: ["CMD", "/usr/local/bin/zot-linux-amd64", "healthcheck", "/etc/zot/config.json"]
       interval: 30s
