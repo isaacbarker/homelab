@@ -19,7 +19,7 @@
     "accessControl": {
       "repositories": { "**": { "defaultPolicy": [] } },
       "adminPolicy": {
-        "users": ["you@example.com"],
+        "users": ["isaac@isaacbarker.net"],
         "actions": ["read", "create", "update", "delete"]
       }
     }
