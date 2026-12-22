@@ -1,0 +1,35 @@
+services:
+  server:
+    image: codeberg.org/forgejo/forgejo:17
+    container_name: forgejo
+    environment:
+      - USER_UID=
+      - USER_GID=1000
+    restart: always
+    networks:
+      - forgejo
+      - proxy
+    volumes:
+      - /opt/docker/forgejo/data:/data
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - '2222:22'
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.services.forge.loadBalancer.server.port=3000
+      - traefik.http.routers.forge_http.service=forge
+      - traefik.http.routers.forge_http.rule=Host(`forge.local.isaacbarker.net`)
+      - traefik.http.routers.forge_http.entrypoints=http
+      - traefik.http.routers.forge_https.service=forge
+      - traefik.http.routers.forge_https.rule=Host(`forge.local.isaacbarker.net`)
+      - traefik.http.routers.forge_https.entrypoints=https
+      - traefik.http.routers.forge_https.tls=true
+      - traefik.http.routers.forge_https.tls.certresolver=cloudflare
+
+networks:
+  forgejo:
+    external: false
+    name: forgejo
+  proxy:
+    external: true
