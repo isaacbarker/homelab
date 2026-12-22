@@ -1,0 +1,30 @@
+services:
+  zot:
+    image: ghcr.io/project-zot/zot:v2.1.24
+    container_name: zot
+    restart: unless-stopped
+    volumes:
+      - ./config/config.json:/etc/zot/config.json:ro
+      - /opt/docker/zot/data:/var/lib/registry
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/zot-linux-amd64", "healthcheck", "/etc/zot/config.json"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.services.zot.loadBalancer.server.port=5000
+      - traefik.http.routers.zot_http.service=zot
+      - traefik.http.routers.zot_http.rule=Host(`registry.local.isaacbarker.net`)
+      - traefik.http.routers.zot_http.entrypoints=http
+      - traefik.http.routers.zot_https.service=zot
+      - traefik.http.routers.zot_https.rule=Host(`registry.local.isaacbarker.net`)
+      - traefik.http.routers.zot_https.entrypoints=https
+      - traefik.http.routers.zot_https.tls=true
+      - traefik.http.routers.zot_https.tls.certresolver=cloudflare
+
+networks:
+  proxy:
+    external: true
