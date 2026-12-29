@@ -33,3 +33,7 @@ services:
 
 volumes:
   logs:
+
+networks:
+  proxy:
+    external: true
