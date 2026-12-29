@@ -1,0 +1,39 @@
+services:
+  dns-server:
+    container_name: technitium
+    image: docker.io/technitium/dns-server:latest
+    networks:
+      - technitium
+      - proxy
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+      - "853:853/tcp"
+      - "5380:5380/tcp"
+    environment:
+      - DNS_SERVER_DOMAIN=dns-${DESIGNATOR}.local.isaacbarker.net #The primary domain name used by this DNS Server to identify itself.
+      - DNS_SERVER_ADMIN_PASSWORD=${DNS_WEB_PWD}
+      - DNS_SERVER_LOG_FOLDER_PATH=/var/log/technitium/dns #The folder path on the server where the log files should be saved.
+    volumes:
+      - /opt/docker/technitium/config:/etc/dns
+      - logs:/var/log/technitium/dns
+    sysctls:
+      - net.ipv4.ip_local_port_range=1024 65535
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.services.technitium_web.loadBalancer.server.port=5380
+      - traefik.http.routers.technitium_web_http.service=technitium_web
+      - traefik.http.routers.technitium_web_http.rule=Host(`dns-${DESIGNATOR}.local.isaacbarker.net`)
+      - traefik.http.routers.technitium_web_http.entrypoints=http
+      - traefik.http.routers.technitium_web_https.service=technitium_web
+      - traefik.http.routers.technitium_web_https.rule=Host(`dns-${DESIGNATOR}.local.isaacbarker.net`)
+      - traefik.http.routers.technitium_web_https.entrypoints=https
+      - traefik.http.routers.technitium_web_https.tls=true
+      - traefik.http.routers.technitium_web_https.tls.certresolver=cloudflare
+    restart: unless-stopped
+
+
+
+volumes:
+  logs:

@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: ghcr.io/ferretdb/postgres-documentdb:17
+    labels:
+      komodo.skip:
+    restart: unless-stopped
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: ${KOMODO_DATABASE_USERNAME}
+      POSTGRES_PASSWORD: ${KOMODO_DATABASE_PASSWORD}
+      POSTGRES_DB: postgres
+
+  ferretdb:
+    image: ghcr.io/ferretdb/ferretdb:2.7.0
+    labels:
+      komodo.skip:
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    volumes:
+      - ferretdb-state:/state
+    environment:
+      FERRETDB_POSTGRESQL_URL: postgres://${KOMODO_DATABASE_USERNAME}:${KOMODO_DATABASE_PASSWORD}@postgres:5432/postgres
+  
+  core:
+    image: ghcr.io/moghtech/komodo-core:${COMPOSE_KOMODO_IMAGE_TAG:-2}
+    init: true
+    restart: unless-stopped
+    networks:
+      - proxy
+      - default
+    depends_on:
+      - ferretdb
+    env_file: ./core.env
+    environment:
+      KOMODO_DATABASE_ADDRESS: ferretdb:27017
+    volumes:
+      - keys:/config/keys
+      - ${COMPOSE_KOMODO_BACKUPS_PATH}:/backups
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.services.komodo_web.loadBalancer.server.port=9120
+      - traefik.http.routers.komodo_web_http.service=komodo_web
+      - traefik.http.routers.komodo_web_http.rule=Host(`komodo.local.isaacbarker.net`)
+      - traefik.http.routers.komodo_web_http.entrypoints=http
+      - traefik.http.routers.komodo_web_https.service=komodo_web
+      - traefik.http.routers.komodo_web_https.rule=Host(`komodo.local.isaacbarker.net`)
+      - traefik.http.routers.komodo_web_https.entrypoints=https
+      - traefik.http.routers.komodo_web_https.tls=true
+      - traefik.http.routers.komodo_web_https.tls.certresolver=cloudflare
+
+  periphery:
+    image: ghcr.io/moghtech/komodo-periphery:${COMPOSE_PERIPHERY_IMAGE_TAG:-2}
+    init: true
+    restart: unless-stopped
+    depends_on:
+      - core
+    env_file: ./periphery.env
+    volumes:
+      - keys:/config/keys
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${PERIPHERY_ROOT_DIRECTORY:-/etc/komodo}:${PERIPHERY_ROOT_DIRECTORY:-/etc/komodo}
+
+volumes:
+  postgres-data:
+  ferretdb-state:
+  keys:
+
+networks:
+  proxy:
+    external: true
