@@ -4,6 +4,8 @@ services:
     image: registry.local.isaacbarker.net/isaacbarker/nolag-discord:latest
     networks:
       - nolag
+    env_file:
+      - ./.env
     restart: unless-stopped
     
   yt-cipher:
