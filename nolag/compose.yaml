@@ -1,0 +1,13 @@
+services:
+  nolag:
+    image: registry.local.isaacbarker.net/isaacbarker/nolag:latest
+    networks:
+      - nolag
+      - cloudflared
+    restart: unless-stopped
+
+networks:
+  nolag:
+    external: true
+  cloudflared:
+    external: true

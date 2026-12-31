@@ -1,0 +1,30 @@
+services:
+  lag:
+    image: registry.local.isaacbarker.net/isaacbarker/lag:latest
+    networks:
+      - nolag
+    restart: unless-stopped
+    
+  yt-cipher:
+    image: ghcr.io/kikkia/yt-cipher:master
+    networks:
+      - nolag
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.services.yt_cipher.loadBalancer.server.port=8001
+      - traefik.http.routers.yt_cipher_http.service=yt_cipher
+      - traefik.http.routers.yt_cipher_http.rule=Host(`yt-cipher.local.isaacbarker.net`)
+      - traefik.http.routers.yt_cipher_http.entrypoints=http
+      - traefik.http.routers.yt_cipher_https.service=yt_cipher
+      - traefik.http.routers.yt_cipher_https.rule=Host(`yt-cipher.local.isaacbarker.net`)
+      - traefik.http.routers.yt_cipher_https.entrypoints=https
+      - traefik.http.routers.yt_cipher_https.tls=true
+      - traefik.http.routers.yt_cipher_https.tls.certresolver=cloudflare
+
+networks:
+  nolag:
+    external: true
+  proxy:
+    external: true

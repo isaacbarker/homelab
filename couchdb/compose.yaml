@@ -22,6 +22,7 @@ services:
       - traefik.http.routers.couchdb_https.entrypoints=https
       - traefik.http.routers.couchdb_https.tls=true
       - traefik.http.routers.couchdb_https.tls.certresolver=cloudflare
+    restart: unless-stopped
 
 networks:
   proxy:
