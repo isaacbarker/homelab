@@ -1,6 +1,6 @@
 services:
   lag:
-    image: registry.local.isaacbarker.net/isaacbarker/lag:latest
+    image: registry.local.isaacbarker.net/isaacbarker/nolag-discord:latest
     networks:
       - nolag
     restart: unless-stopped

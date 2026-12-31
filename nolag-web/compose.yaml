@@ -1,6 +1,6 @@
 services:
   nolag:
-    image: registry.local.isaacbarker.net/isaacbarker/nolag:latest
+    image: registry.local.isaacbarker.net/isaacbarker/nolag-web:latest
     networks:
       - nolag
       - cloudflared
