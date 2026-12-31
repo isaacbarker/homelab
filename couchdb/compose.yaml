@@ -1,0 +1,27 @@
+services:
+  couchdb:
+    image: couchdb:3.5.4
+    container_name: couchdb
+    networks:
+      proxy:
+    environment:
+      - COUCHDB_USER=${COUCHDB_USERNAME}
+      - COUCHDB_PASSWORD=${COUCHDB_PASSWORD}
+    volumes:
+      - /opt/docker/couchdb/data:/opt/couchdb/data
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.services.couchdb.loadBalancer.server.port=5984
+      - traefik.http.routers.couchdb_http.service=couchdb
+      - traefik.http.routers.couchdb_http.rule=Host(`couchdb-${DESIGNATOR}.local.isaacbarker.net`)
+      - traefik.http.routers.couchdb_http.entrypoints=http
+      - traefik.http.routers.couchdb_https.service=couchdb
+      - traefik.http.routers.couchdb_https.rule=Host(`couchdb-${DESIGNATOR}.local.isaacbarker.net`)
+      - traefik.http.routers.couchdb_https.entrypoints=https
+      - traefik.http.routers.couchdb_https.tls=true
+      - traefik.http.routers.couchdb_https.tls.certresolver=cloudflare
+
+networks:
+  proxy:
+    external: true
