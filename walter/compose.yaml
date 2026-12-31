@@ -1,0 +1,17 @@
+services:
+  walter:
+    image: registry.local.isaacbarker.net/isaacbarker/walter:latest
+    ports:
+      - 5678:5500
+    container_name: walter
+    networks:
+      - cloudflared
+    volumes:
+      - /opt/docker/walter/data:/walter/data
+    env_file:
+      - ./.env
+    restart: unless-stopped
+
+networks:
+  cloudflared:
+    external: true
