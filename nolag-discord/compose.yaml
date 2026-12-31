@@ -1,5 +1,6 @@
 services:
   lag:
+    container_name: nolag-discord
     image: registry.local.isaacbarker.net/isaacbarker/nolag-discord:latest
     networks:
       - nolag

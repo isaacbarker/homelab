@@ -1,5 +1,6 @@
 services:
-  nolag:
+  nolag-web:
+    container_name: nolag-web
     image: registry.local.isaacbarker.net/isaacbarker/nolag-web:latest
     networks:
       - nolag
