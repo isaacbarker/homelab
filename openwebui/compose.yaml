@@ -1,7 +1,7 @@
 
 services:
   open-webui:
-    image: ghcr.io/open-webui/open-webui:slim
+    image: ghcr.io/open-webui/open-webui:main
     container_name: open-webui
     restart: unless-stopped
     networks:
