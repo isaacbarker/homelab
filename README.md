@@ -1,4 +1,4 @@
-# Homelab (local.isaacbarker.net)
+# homelab
  
 Docker Compose stacks for my self-hosted services. Each directory is one stack.
  
@@ -40,7 +40,7 @@ Every node runs its own Traefik and Backrest, and DNS runs on both Pis.
 | [couchdb](couchdb/) | CouchDB database | `couchdb.local.isaacbarker.net` |
 | [nolag-web](nolag-web/) | NoLag web app | via Cloudflare Tunnel |
 | [nolag-discord](nolag-discord/) | NoLag Discord bot and `yt-cipher` | `yt-cipher.local.isaacbarker.net` |
-| [walter](walter/) | Walter | via Cloudflare Tunnel, host port 5678 |
+| [walter](walter/) | Web backend for [WALTER](https://github.com/isaacbarker/walter), an automatic plant watering robot | via Cloudflare Tunnel, host port 5678 |
  
 ## How it fits together
  
