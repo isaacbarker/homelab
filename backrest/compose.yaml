@@ -1,0 +1,52 @@
+services:
+  backrest:
+    image: garethgeorge/backrest:v1.14.1-alpine
+    networks:
+      - proxy
+    volumes:
+      - /opt/docker/backrest/data:/data
+      - /opt/docker/backrest/config:/config
+      - /opt/docker/backrest/cache:/cache
+      - /opt/docker/:/userdata/docker-backups:ro
+    environment:
+      - BACKREST_DATA=/data 
+      - BACKREST_CONFIG=/config/config.json
+      - XDG_CACHE_HOME=/cache
+      - TZ=Europe/London
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.services.backrest_web_${DESIGNATOR}.loadBalancer.server.port=9898
+      - traefik.http.routers.backrest_web_${DESIGNATOR}_http.service=backrest_web_${DESIGNATOR}
+      - traefik.http.routers.backrest_web_${DESIGNATOR}_http.rule=Host(`backrest-${DESIGNATOR}.local.isaacbarker.net`)
+      - traefik.http.routers.backrest_web_${DESIGNATOR}_http.entrypoints=http
+      - traefik.http.routers.backrest_web_${DESIGNATOR}_https.service=backrest_web_${DESIGNATOR}
+      - traefik.http.routers.backrest_web_${DESIGNATOR}_https.rule=Host(`backrest-${DESIGNATOR}.local.isaacbarker.net`)
+      - traefik.http.routers.backrest_web_${DESIGNATOR}_https.entrypoints=https
+      - traefik.http.routers.backrest_web_${DESIGNATOR}_https.tls=true
+      - traefik.http.routers.backrest_web_${DESIGNATOR}_https.tls.certresolver=cloudflare
+    restart: unless-stopped
+
+  restic-server:
+    image: restic/rest-server:0.15.0
+    networks:
+      - proxy
+    volumes:
+      - /opt/docker/restic/backups:/data
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.services.restic_web_${DESIGNATOR}.loadBalancer.server.port=8000
+      - traefik.http.routers.restic_web_${DESIGNATOR}_http.service=restic_web_${DESIGNATOR}
+      - traefik.http.routers.restic_web_${DESIGNATOR}_http.rule=Host(`restic-${DESIGNATOR}.local.isaacbarker.net`)
+      - traefik.http.routers.restic_web_${DESIGNATOR}_http.entrypoints=http
+      - traefik.http.routers.restic_web_${DESIGNATOR}_https.service=restic_web_${DESIGNATOR}
+      - traefik.http.routers.restic_web_${DESIGNATOR}_https.rule=Host(`restic-${DESIGNATOR}.local.isaacbarker.net`)
+      - traefik.http.routers.restic_web_${DESIGNATOR}_https.entrypoints=https
+      - traefik.http.routers.restic_web_${DESIGNATOR}_https.tls=true
+      - traefik.http.routers.restic_web_${DESIGNATOR}_https.tls.certresolver=cloudflare
+    restart: unless-stopped
+
+networks:
+  proxy:
+    external: true
