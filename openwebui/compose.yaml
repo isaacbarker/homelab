@@ -10,6 +10,7 @@ services:
       - OLLAMA_BASE_URL=http://host.docker.internal:11434
       - CORS_ALLOW_ORIGIN=https://ai.local.isaacbarker.net
       - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY}
+      - ENABLE_OAUTH_PERSISTENT_CONFIG=true
     volumes:
       - /opt/docker/openwebui/data:/app/backend/data
     labels:
