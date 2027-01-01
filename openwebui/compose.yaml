@@ -8,6 +8,7 @@ services:
       - proxy
     environment:
       - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - CORS_ALLOW_ORIGIN='https://ai.local.isaacbarker.net'
     volumes:
       - /opt/docker/openwebui/data:/app/backend/data
     labels:
