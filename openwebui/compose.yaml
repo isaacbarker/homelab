@@ -1,0 +1,28 @@
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: unless-stopped
+    networks:
+      - proxy
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+    volumes:
+      - /opt/docker/openwebui/data:/app/backend/data
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.services.openwebui.loadBalancer.server.port=8080
+      - traefik.http.routers.openwebui_http.service=openwebui
+      - traefik.http.routers.openwebui_http.rule=Host(`ai.local.isaacbarker.net`)
+      - traefik.http.routers.openwebui_http.entrypoints=http
+      - traefik.http.routers.openwebui_https.service=openwebui
+      - traefik.http.routers.openwebui_https.rule=Host(`ai.local.isaacbarker.net`)
+      - traefik.http.routers.openwebui_https.entrypoints=https
+      - traefik.http.routers.openwebui_https.tls=true
+      - traefik.http.routers.openwebui_https.tls.certresolver=cloudflare
+
+networks:
+  proxy:
+    external: true
